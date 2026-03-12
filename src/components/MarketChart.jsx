@@ -1,27 +1,29 @@
+
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { useCrypto } from '../context/CryptoContext';
 
 const MarketChart = () => {
-  const { coins } = useCrypto();
-
-  // Transform raw JSON into Chart-friendly data
-  const chartData = coins.map(coin => ({
-    name: coin.symbol.toUpperCase(),
-    price: coin.current_price
-  }));
+  const { coins, symbol } = useCrypto();
 
   return (
-    <div className="h-80 w-full p-4 bg-gray-800 rounded-xl mt-6">
-      <h2 className="text-white mb-4">Price Comparison (USD)</h2>
-      <ResponsiveContainer>
-        <BarChart data={chartData}>
-          <XAxis dataKey="name" stroke="#94a3b8" />
-          <YAxis stroke="#94a3b8" />
-          <Tooltip contentStyle={{backgroundColor: '#1e293b', border: 'none'}} />
-          <Bar dataKey="price" fill="#22d3ee" radius={[4, 4, 0, 0]} />
+    <div className="h-64 w-full bg-gray-800 p-4 rounded-xl mb-8 shadow-2xl">
+      <ResponsiveContainer width="100%" height="100%">
+        <BarChart data={coins}>
+          <XAxis dataKey="symbol" tick={{fill: '#94a3b8'}} />
+          <YAxis hide />
+          <Tooltip 
+            contentStyle={{backgroundColor: '#1e293b', border: 'none', borderRadius: '8px'}}
+            formatter={(value) => [`${symbol}${value.toLocaleString()}`, 'Price']}
+          />
+          <Bar dataKey="current_price">
+            {coins.map((entry, index) => (
+              <Cell key={`cell-${index}`} fill={entry.price_change_percentage_24h > 0 ? '#10b981' : '#ef4444'} />
+            ))}
+          </Bar>
         </BarChart>
       </ResponsiveContainer>
     </div>
   );
 };
+
 export default MarketChart;
